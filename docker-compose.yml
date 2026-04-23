@@ -1,0 +1,119 @@
+services:
+  db:
+    image: postgres:18.3-alpine3.23
+    environment:
+      POSTGRES_USER: "${DATABASE_USERNAME:-postgres}"
+      POSTGRES_PASSWORD: "${DATABASE_PASSWORD:-postgres}"
+      POSTGRES_DB: "${DATABASE_NAME:-strongmind_github_ingestion_development}"
+      # PostgreSQL 18 stores cluster data in a major-specific subdirectory.
+      PGDATA: /var/lib/postgresql/18/docker
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USERNAME:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      # Use a fresh volume key so local PG16-era data does not block PG18 startup.
+      - postgres18_data:/var/lib/postgresql
+
+  minio:
+    image: minio/minio:RELEASE.2025-02-28T09-55-16Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: "${OBJECT_STORAGE_ACCESS_KEY:-minio}"
+      MINIO_ROOT_PASSWORD: "${OBJECT_STORAGE_SECRET_KEY:-minio123}"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - minio_data:/data
+
+  app:
+    build: .
+    environment: &app_environment
+      RAILS_ENV: development
+      PREPARE_DATABASE: "true"
+      RAILS_MAX_THREADS: "${RAILS_MAX_THREADS:-5}"
+      DATABASE_HOST: "${DATABASE_HOST:-db}"
+      DATABASE_PORT: "${DATABASE_PORT:-5432}"
+      DATABASE_USERNAME: "${DATABASE_USERNAME:-postgres}"
+      DATABASE_PASSWORD: "${DATABASE_PASSWORD:-postgres}"
+      DATABASE_NAME: "${DATABASE_NAME:-strongmind_github_ingestion_development}"
+      OBJECT_STORAGE_ENABLED: "${OBJECT_STORAGE_ENABLED:-true}"
+      OBJECT_STORAGE_ENDPOINT: "${OBJECT_STORAGE_ENDPOINT:-http://minio:9000}"
+      OBJECT_STORAGE_ACCESS_KEY: "${OBJECT_STORAGE_ACCESS_KEY:-minio}"
+      OBJECT_STORAGE_SECRET_KEY: "${OBJECT_STORAGE_SECRET_KEY:-minio123}"
+      OBJECT_STORAGE_BUCKET: "${OBJECT_STORAGE_BUCKET:-strongmind-assets}"
+      OBJECT_STORAGE_REGION: "${OBJECT_STORAGE_REGION:-us-east-1}"
+      OBJECT_STORAGE_FORCE_PATH_STYLE: "${OBJECT_STORAGE_FORCE_PATH_STYLE:-true}"
+      OBJECT_STORAGE_AUTO_CREATE_BUCKET: "${OBJECT_STORAGE_AUTO_CREATE_BUCKET:-true}"
+      OBJECT_BLOB_RETENTION_DAYS: "${OBJECT_BLOB_RETENTION_DAYS:-30}"
+      GITHUB_SOURCE_MODE: "${GITHUB_SOURCE_MODE:-live}"
+      GITHUB_FIXTURE_ROOT: "${GITHUB_FIXTURE_ROOT:-/rails/test/fixtures/github}"
+      GITHUB_USER_AGENT: "${GITHUB_USER_AGENT:-strongmind-github-ingestion}"
+      GITHUB_HTTP_MAX_RETRIES: "${GITHUB_HTTP_MAX_RETRIES:-2}"
+      GITHUB_FEED_REQUEST_RESERVE: "${GITHUB_FEED_REQUEST_RESERVE:-10}"
+      GITHUB_ACTOR_TTL_HOURS: "${GITHUB_ACTOR_TTL_HOURS:-24}"
+      GITHUB_REPOSITORY_TTL_HOURS: "${GITHUB_REPOSITORY_TTL_HOURS:-6}"
+      WORKER_POLL_INTERVAL_SECONDS: "${WORKER_POLL_INTERVAL_SECONDS:-2}"
+      INGEST_FAILURE_RETRY_SECONDS: "${INGEST_FAILURE_RETRY_SECONDS:-5}"
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "3000:3000"
+
+  worker:
+    build: .
+    command: ["bundle", "exec", "rails", "github:worker"]
+    environment:
+      <<: *app_environment
+      PREPARE_DATABASE: "false"
+    depends_on:
+      app:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+
+  ingest:
+    build: .
+    profiles: ["manual"]
+    command: ["bundle", "exec", "rails", "github:ingest"]
+    environment: *app_environment
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+
+  test:
+    build: .
+    profiles: ["manual"]
+    command: ["bundle", "exec", "rails", "test"]
+    environment:
+      <<: *app_environment
+      RAILS_ENV: test
+      DATABASE_NAME: strongmind_github_ingestion_test
+      OBJECT_STORAGE_ENABLED: "false"
+      GITHUB_SOURCE_MODE: fixture
+      GITHUB_FIXTURE_ROOT: /rails/test/fixtures/github
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres18_data:
+  minio_data:

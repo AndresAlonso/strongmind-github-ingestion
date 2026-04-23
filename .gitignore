@@ -1,0 +1,17 @@
+.env
+/.bundle
+/.byebug_history
+/.ruby-lsp
+/coverage
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+!/tmp/pids/
+!/tmp/pids/.keep
+/vendor/bundle
+/config/master.key
+/config/credentials/*.key
+.DS_Store
+*.sqlite3
+*.sqlite3-*

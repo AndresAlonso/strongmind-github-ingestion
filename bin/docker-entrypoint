@@ -1,0 +1,23 @@
+#!/bin/bash -e
+
+if [ -n "${DATABASE_HOST:-}" ]; then
+  attempts=0
+  max_attempts="${DATABASE_WAIT_MAX_ATTEMPTS:-60}"
+
+  until pg_isready -h "$DATABASE_HOST" -p "${DATABASE_PORT:-5432}" -U "${DATABASE_USERNAME:-postgres}" >/dev/null 2>&1; do
+    attempts=$((attempts + 1))
+    if [ "$attempts" -ge "$max_attempts" ]; then
+      echo "PostgreSQL did not become ready after ${max_attempts} attempts."
+      exit 1
+    fi
+
+    echo "Waiting for PostgreSQL at ${DATABASE_HOST}:${DATABASE_PORT:-5432}..."
+    sleep 1
+  done
+fi
+
+if [ "${PREPARE_DATABASE:-true}" = "true" ]; then
+  bundle exec rails db:prepare
+fi
+
+exec "$@"
