@@ -173,5 +173,37 @@ module Storage
       assert_equal [ { bucket: "test-bucket", key: "avatars/octocat/delete-me" } ], client.delete_calls
       assert_not ObjectBlob.exists?(blob.id)
     end
+
+    test "does not build an AWS client when storage is disabled" do
+      without_object_storage_env do
+        object_store = ObjectStore.new(bucket: "test-bucket", enabled: false)
+
+        assert_not object_store.enabled?
+      end
+    end
+
+    private
+
+    def without_object_storage_env
+      keys = %w[
+        AWS_ACCESS_KEY_ID
+        AWS_SECRET_ACCESS_KEY
+        AWS_SESSION_TOKEN
+        MINIO_ACCESS_KEY
+        MINIO_ENDPOINT
+        MINIO_SECRET_KEY
+        OBJECT_STORAGE_ACCESS_KEY
+        OBJECT_STORAGE_ENDPOINT
+        OBJECT_STORAGE_SECRET_KEY
+      ]
+      original_values = keys.to_h { |key| [ key, ENV[key] ] }
+      keys.each { |key| ENV.delete(key) }
+
+      yield
+    ensure
+      original_values.each do |key, value|
+        value.nil? ? ENV.delete(key) : ENV[key] = value
+      end
+    end
   end
 end

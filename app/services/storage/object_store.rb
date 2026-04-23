@@ -34,7 +34,7 @@ module Storage
       enabled: self.class.enabled_by_config?,
       auto_create_bucket: self.class.auto_create_bucket?
     )
-      @client = client || default_client
+      @client = client
       @bucket = bucket.presence || raise(ArgumentError, "Object storage bucket must be configured")
       @enabled = enabled
       @auto_create_bucket = auto_create_bucket
@@ -72,7 +72,11 @@ module Storage
 
     private
 
-    attr_reader :client, :bucket, :auto_create_bucket
+    attr_reader :bucket, :auto_create_bucket
+
+    def client
+      @client ||= default_client
+    end
 
     def default_client
       Aws::S3::Client.new(**client_options)
