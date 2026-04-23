@@ -188,6 +188,7 @@ class PipelineBenchmark
           ref: "refs/heads/main",
           head: format("%040x", index + 1),
           before: format("%040x", index),
+          created_at_github: now,
           status: "persisted",
           raw_payload: { "id" => "hot_evt_#{index}" },
           created_at: now,

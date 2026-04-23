@@ -7,7 +7,7 @@ class GithubPushEvent < ApplicationRecord
   validates :event_type, presence: true
   validates :status, inclusion: { in: STATUSES }
 
-  scope :recent, -> { order(created_at_github: :desc, created_at: :desc) }
+  scope :recent, -> { order(arel_table[:created_at_github].desc.nulls_last, created_at: :desc) }
 
   def refresh_enrichment_status!
     return if rejected?

@@ -16,6 +16,13 @@ class PushEventsEndpointTest < ActionDispatch::IntegrationTest
       raw_payload: { "id" => "evt_push_new", "payload" => { "push_id" => 123 } },
       created_at_github: 1.hour.ago
     )
+    GithubPushEvent.create!(
+      github_event_id: "evt_push_missing_created_at",
+      event_type: "PushEvent",
+      status: "persisted",
+      raw_payload: { "id" => "evt_push_missing_created_at" },
+      created_at_github: nil
+    )
 
     get "/push_events", params: { limit: 1 }
 
