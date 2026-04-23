@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> observed
+    observed --> persisted
+    persisted --> enrichment_pending
+    enrichment_pending --> enriched
+    enrichment_pending --> partially_enriched
+    enrichment_pending --> retry_scheduled
+    retry_scheduled --> enrichment_pending
+    retry_scheduled --> dead_lettered
+    persisted --> rejected

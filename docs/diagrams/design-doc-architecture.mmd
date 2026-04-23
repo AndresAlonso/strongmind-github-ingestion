@@ -1,0 +1,9 @@
+flowchart LR
+    GH["GitHub Public Events API"] --> POLLER["Poller / ingest command"]
+    POLLER --> DB[(PostgreSQL)]
+    DB --> WORKER["Worker"]
+    WORKER --> GH
+    WORKER --> DB
+    WORKER --> OBJ[(MinIO / S3-compatible object store)]
+    API["Rails API"] --> DB
+    FIX["Fixture replayer"] --> POLLER

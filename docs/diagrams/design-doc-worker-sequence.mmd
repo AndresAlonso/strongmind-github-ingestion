@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant W as Worker
+    participant DB as PostgreSQL
+    participant GH as GitHub actor/repo API
+    participant OS as Object Store
+
+    W->>DB: claim next available job with FOR UPDATE SKIP LOCKED
+    W->>DB: check shared GitHub budget shadow
+    alt budget available
+        W->>GH: fetch actor or repository URL
+        GH-->>W: resource payload + headers
+        W->>DB: upsert resource cache and mark job complete
+        alt actor avatar changed and object storage enabled
+            W->>OS: upload avatar blob
+            W->>DB: persist durable object reference
+        end
+    else budget unavailable
+        W->>DB: release job with deferred retry time
+    end

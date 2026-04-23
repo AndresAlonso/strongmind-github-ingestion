@@ -1,0 +1,7 @@
+flowchart LR
+    GH["GitHub Public Events API"] --> INGEST["Poller / ingest command"]
+    INGEST --> DB[(PostgreSQL)]
+    DB --> WORKER["Worker"]
+    WORKER --> GH
+    WORKER --> OBJ[(MinIO / S3-compatible object storage)]
+    API["Rails API /health + read-only inspection"] --> DB

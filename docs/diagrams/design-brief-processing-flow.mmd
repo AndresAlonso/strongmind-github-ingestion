@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant I as Ingest
+    participant DB as PostgreSQL
+    participant GH as GitHub
+    participant W as Worker
+
+    I->>DB: acquire singleton poller lock
+    I->>GH: GET /events with ETag
+    GH-->>I: events + rate-limit headers
+    I->>DB: upsert PushEvent rows
+    I->>DB: enqueue unique enrichment jobs
+    W->>DB: claim next available job
+    W->>GH: fetch actor or repo URL
+    W->>DB: upsert cache rows and complete job

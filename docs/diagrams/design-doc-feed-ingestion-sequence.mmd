@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant I as Ingest Command
+    participant DB as PostgreSQL
+    participant GH as GitHub /events
+
+    I->>DB: acquire advisory lock "github_public_events_poller"
+    I->>DB: load cursor and rate-limit shadow state
+    I->>GH: GET /events with If-None-Match
+    GH-->>I: 200/304/403/429/5xx + headers
+    I->>DB: persist response metadata and next safe poll time
+    alt 200 OK
+        I->>DB: upsert PushEvent rows in a transaction
+        I->>DB: enqueue unique actor/repo enrichment jobs
+        I->>DB: commit
+    else 304 Not Modified
+        I->>DB: update cursor only
+    else 403/429
+        I->>DB: store budget exhaustion and exit cleanly
+    else retryable failure
+        I->>GH: bounded retries with backoff
+    end
