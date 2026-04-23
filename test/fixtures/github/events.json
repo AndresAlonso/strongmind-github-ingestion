@@ -1,0 +1,45 @@
+[
+  {
+    "id": "evt_push_001",
+    "type": "PushEvent",
+    "actor": {
+      "id": 583231,
+      "login": "octocat",
+      "display_login": "octocat",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/octocat",
+      "avatar_url": "https://avatars.githubusercontent.com/u/583231?v=4"
+    },
+    "repo": {
+      "id": 1001,
+      "name": "octo-org/hello-world",
+      "url": "https://api.github.com/repos/octo-org/hello-world"
+    },
+    "payload": {
+      "push_id": 9001001,
+      "size": 1,
+      "distinct_size": 1,
+      "ref": "refs/heads/main",
+      "head": "0123456789abcdef0123456789abcdef01234567",
+      "before": "89abcdef0123456789abcdef0123456789abcdef",
+      "commits": [
+        {
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "message": "Add deterministic fixture",
+          "author": {
+            "email": "octocat@example.com",
+            "name": "The Octocat"
+          }
+        }
+      ]
+    },
+    "public": true,
+    "created_at": "2026-04-18T00:00:00Z"
+  },
+  {
+    "id": "evt_ignore_001",
+    "type": "IssueCommentEvent",
+    "public": true,
+    "created_at": "2026-04-18T00:01:00Z"
+  }
+]

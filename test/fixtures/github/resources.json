@@ -1,0 +1,28 @@
+{
+  "https://api.github.com/users/octocat": {
+    "file": "actor_octocat.json",
+    "status": 200,
+    "headers": {
+      "etag": "\"fixture-actor-octocat\"",
+      "x-ratelimit-remaining": "59",
+      "x-ratelimit-reset": "4102444800"
+    }
+  },
+  "https://api.github.com/repos/octo-org/hello-world": {
+    "file": "repo_hello_world.json",
+    "status": 200,
+    "headers": {
+      "etag": "\"fixture-repo-hello-world\"",
+      "x-ratelimit-remaining": "58",
+      "x-ratelimit-reset": "4102444800"
+    }
+  },
+  "https://avatars.githubusercontent.com/u/583231?v=4": {
+    "file": "octocat-avatar.bin",
+    "status": 200,
+    "headers": {
+      "etag": "\"fixture-avatar-octocat\"",
+      "content-type": "application/octet-stream"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": 1001,
+  "node_id": "R_kgDOFixture",
+  "name": "hello-world",
+  "full_name": "octo-org/hello-world",
+  "private": false,
+  "owner": {
+    "login": "octo-org",
+    "id": 1000
+  },
+  "html_url": "https://github.com/octo-org/hello-world",
+  "description": "Fixture repository for deterministic ingestion tests",
+  "fork": false,
+  "url": "https://api.github.com/repos/octo-org/hello-world",
+  "language": "Ruby",
+  "forks_count": 10,
+  "stargazers_count": 42,
+  "watchers_count": 42,
+  "open_issues_count": 1,
+  "default_branch": "main",
+  "archived": false,
+  "disabled": false
+}
