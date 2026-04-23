@@ -1,5 +1,7 @@
 # StrongMind GitHub Push Event Ingestion Service
 
+Canonical repository: [github.com/AndresAlonso/strongmind-github-ingestion](https://github.com/AndresAlonso/strongmind-github-ingestion#readme)
+
 This project is a containerized Rails API that ingests GitHub public `PushEvent` activity, stores raw and structured event data in PostgreSQL, enriches events with actor and repository data, and optionally stores contributor avatars in S3-compatible object storage via MinIO.
 
 The implementation is intentionally optimized for:
