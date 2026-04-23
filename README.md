@@ -52,7 +52,7 @@ GITHUB_SOURCE_MODE=fixture docker compose up --build
 
 Services started by `docker compose up --build`:
 
-- `app`: Rails API on `http://localhost:3000`
+- `app`: Rails API on `http://localhost:3001` by default
 - `worker`: continuous enrichment worker
 - `db`: PostgreSQL
 - `minio`: local object storage on `http://localhost:9000` and console on `http://localhost:9001`
@@ -127,11 +127,13 @@ The test suite uses deterministic fixture mode and does not depend on the live G
 Examples:
 
 ```bash
-curl http://localhost:3000/
-curl http://localhost:3000/health
-curl http://localhost:3000/push_events
-curl "http://localhost:3000/pipeline_jobs?status=retry_scheduled"
+curl http://localhost:3001/
+curl http://localhost:3001/health
+curl http://localhost:3001/push_events
+curl "http://localhost:3001/pipeline_jobs?status=retry_scheduled"
 ```
+
+Set `APP_HOST_PORT` in `.env` if you want to expose the Rails API on a different local port.
 
 ## How To Verify It’s Working
 
