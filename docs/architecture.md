@@ -413,6 +413,7 @@ Suggested initial policy:
 
 - reserve 10 requests per hour for the feed poller
 - use the remainder for actor and repository enrichment
+- atomically decrement the local enrichment budget under a row lock before an enrichment worker makes an outbound request
 - actor refresh TTL: 24 hours
 - repository refresh TTL: 6 hours
 

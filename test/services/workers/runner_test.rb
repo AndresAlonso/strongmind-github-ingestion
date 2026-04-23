@@ -23,10 +23,25 @@ module Workers
       processor = SequencedProcessor.new([ StandardError.new("temporary failure"), Interrupt.new ])
 
       assert_raises(Interrupt) do
-        Runner.new(poll_interval: 0, processor:, raise_on_errors: false).call
+        Runner.new(poll_interval: 0, processor:, raise_on_errors: false, signal_names: []).call
       end
 
       assert_equal 2, processor.call_count
+    end
+
+    test "exits after shutdown is requested without starting another job" do
+      processor = SequencedProcessor.new([ true, true ])
+      runner = Runner.new(poll_interval: 0, processor:, signal_names: [])
+
+      processor.define_singleton_method(:call) do
+        @call_count += 1
+        runner.request_shutdown("TERM")
+        true
+      end
+
+      runner.call
+
+      assert_equal 1, processor.call_count
     end
   end
 end

@@ -118,7 +118,7 @@ The service is designed so that reruns and partial failures are normal.
 ### Extension A: Rate limiting and fan-out control
 
 - Treat GitHub request budget as a shared resource
-- Reserve poller budget so enrichment cannot starve ingestion
+- Reserve poller budget so enrichment cannot starve ingestion; workers atomically decrement local enrichment budget under a row lock before making outbound enrichment calls
 - Use TTLs so enrichment refreshes only when data is missing or stale
 
 ### Extension B: Idempotency and restart safety

@@ -155,7 +155,7 @@ module Workers
     def fetch_enrichment_response(url:, etag:)
       cursor = GithubFeedCursor.public_events
       budget = Github::Budget.new(cursor:)
-      raise Github::RateLimited, "GitHub enrichment budget exhausted" unless budget.allow_enrichment?
+      raise Github::RateLimited, "GitHub enrichment budget exhausted" unless budget.reserve_enrichment_request!
 
       response = client.fetch_json(url:, etag:)
       cursor.apply_rate_limit_state!(response, update_next_poll_after: response.rate_limited?)

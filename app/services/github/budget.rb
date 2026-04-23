@@ -19,6 +19,23 @@ module Github
       cursor.rate_limit_remaining.to_i > feed_reserve
     end
 
+    def reserve_enrichment_request!
+      return true unless constrained?
+
+      cursor.with_lock do
+        cursor.reload
+
+        if !constrained?
+          true
+        elsif cursor.rate_limit_remaining.to_i > feed_reserve
+          cursor.update!(rate_limit_remaining: cursor.rate_limit_remaining.to_i - 1)
+          true
+        else
+          false
+        end
+      end
+    end
+
     def retry_at
       cursor.rate_limit_reset_at || 5.minutes.from_now
     end
